@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Crew Platform</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101828'/%3E%3Cpath d='M18 24h28M18 32h20M18 40h24' stroke='%2359c2ff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 登录视图：说明文字改为鼠标停留 3 秒才出现的自定义 tooltip（data-tip） -->
+    <section id="login-view" class="view login-view">
+      <div class="login-card">
+        <div class="login-brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <h1>Crew Platform</h1>
+          <span class="tip-icon" data-tip="私有小队协作平台。账号由小队管理员统一创建；如无账号或忘记密码，请联系管理员。" tabindex="0" aria-label="说明">i</span>
+        </div>
+        <form id="login-form" autocomplete="off" novalidate>
+          <label for="login-username">用户名</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" placeholder="请输入用户名" required>
+          <label for="login-password">密码</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="请输入密码" required>
+          <button type="submit" id="login-submit" class="btn primary block">登录</button>
+          <p id="login-error" class="form-error" role="alert" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- 登录后视图 -->
+    <section id="app-view" class="view app-view" hidden>
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Crew Platform</span>
+        </div>
+        <nav class="tabs" aria-label="主导航">
+          <button type="button" id="tab-chat" class="tab active">聊天</button>
+          <button type="button" id="tab-admin" class="tab" hidden>管理</button>
+        </nav>
+        <div class="topbar-right">
+          <span id="online-badge" class="badge" data-tip="当前在线人数（同一账号多端连接只计一次）">在线 0</span>
+          <span id="me-name" class="me-name"></span>
+          <button type="button" id="logout-btn" class="btn ghost small">退出</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <!-- 聊天 -->
+        <section id="chat-panel" class="panel chat-panel">
+          <aside class="sidebar">
+            <div class="side-block">
+              <h2 class="side-title">频道</h2>
+              <ul id="channel-list" class="channel-list"></ul>
+            </div>
+            <div class="side-block">
+              <h2 class="side-title">在线成员</h2>
+              <ul id="online-list" class="online-list"></ul>
+            </div>
+          </aside>
+          <div class="chat-main">
+            <div class="chat-head">
+              <h2 id="channel-title" class="channel-title"># —</h2>
+              <span id="channel-desc" class="muted"></span>
+            </div>
+            <div id="load-more-wrap" class="load-more-wrap" hidden>
+              <button type="button" id="load-more" class="btn ghost small">加载更早消息</button>
+            </div>
+            <div id="messages" class="messages" role="log" aria-live="polite" aria-label="消息记录"></div>
+            <form id="chat-form" class="composer" autocomplete="off">
+              <textarea id="chat-input" rows="2" maxlength="2000" placeholder="输入消息…" aria-label="消息内容"></textarea>
+              <button type="submit" id="chat-send" class="btn primary" data-tip="Enter 发送，Shift+Enter 换行">发送</button>
+            </form>
+            <p id="chat-error" class="form-error chat-error" role="alert" hidden></p>
+          </div>
+        </section>
+
+        <!-- 管理 -->
+        <section id="admin-panel" class="panel admin-panel" hidden>
+          <div class="admin-inner">
+            <div class="admin-head">
+              <h2>管理控制台 <span class="tip-icon" data-tip="仅管理员可见。用户、频道、游戏清单与 VPN peer 均在此管理；所有变更立即生效。" tabindex="0" aria-label="说明">i</span></h2>
+              <p id="admin-message" class="notice" role="status" hidden></p>
+            </div>
+
+            <section class="card" id="admin-users">
+              <div class="card-head">
+                <h3>用户管理</h3>
+                <button type="button" id="users-refresh" class="btn ghost small">刷新</button>
+              </div>
+              <form id="my-display-form" class="inline-form" autocomplete="off">
+                <label class="inline">我的显示名
+                  <input id="my-display" type="text" maxlength="64" placeholder="1..64 个字符">
+                </label>
+                <button type="submit" class="btn ghost small">保存显示名</button>
+                <span class="tip-icon" data-tip="修改你自己的显示名；聊天历史与在线成员列表中的名字会同步更新。" tabindex="0" aria-label="说明">i</span>
+              </form>
+              <form id="user-create-form" class="grid-form" autocomplete="off">
+                <label><span class="label-row">用户名 <span class="tip-icon" data-tip="3..32 位小写字母、数字或 . _ -，须以字母或数字开头。" tabindex="0" aria-label="说明">i</span></span>
+                  <input id="new-user-username" name="username" type="text" maxlength="32" required placeholder="如 alice">
+                </label>
+                <label>显示名
+                  <input id="new-user-display" name="displayName" type="text" maxlength="64" required placeholder="如 Alice">
+                </label>
+                <label>初始密码
+                  <input id="new-user-password" name="password" type="password" minlength="10" maxlength="72" required autocomplete="new-password" placeholder="至少 10 个字符">
+                </label>
+                <label>角色
+                  <select id="new-user-role" name="role">
+                    <option value="member">成员（member）</option>
+                    <option value="admin">管理员（admin）</option>
+                  </select>
+                </label>
+                <label><span class="label-row">公钥（可选） <span class="tip-icon" data-tip="Ed25519 公钥，标准 base64 编码的 32 字节（44 字符带 = 或 43 字符无填充）。绑定后该用户可在客户端用对应私钥登录；留空表示暂不绑定。" tabindex="0" aria-label="说明">i</span></span>
+                  <input id="new-user-publickey" name="publicKey" type="text" maxlength="64" spellcheck="false" placeholder="Ed25519 公钥 base64，可留空">
+                </label>
+                <div class="form-actions">
+                  <button type="submit" class="btn primary">创建用户</button>
+                </div>
+              </form>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr><th>用户名</th><th>显示名</th><th>角色</th><th>状态</th><th>公钥</th><th>创建时间</th><th>最近登录</th><th>操作</th></tr>
+                  </thead>
+                  <tbody id="users-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="card" id="admin-catalog">
+              <div class="card-head">
+                <h3>游戏清单 <span class="tip-icon" data-tip="清单仅保存元数据与哈希，不上传、不分发游戏文件。粘贴 CrewPack manifest 时将校验字段，且 slug 必须与 manifest 的 gameId 一致。" tabindex="0" aria-label="说明">i</span></h3>
+                <button type="button" id="catalog-refresh" class="btn ghost small">刷新</button>
+              </div>
+              <form id="catalog-form" class="grid-form" autocomplete="off">
+                <label><span class="label-row">slug <span class="tip-icon" data-tip="2..48 位小写字母、数字或连字符。留空时由 manifest 的 gameId 自动填入；填写时必须与 manifest 的 gameId 一致。" tabindex="0" aria-label="说明">i</span></span>
+                  <input id="catalog-slug" type="text" maxlength="48" placeholder="如 meltdown-crew">
+                </label>
+                <label>标题 title
+                  <input id="catalog-title" type="text" maxlength="120" required placeholder="如 Meltdown Crew">
+                </label>
+                <label>简介 description
+                  <input id="catalog-description" type="text" maxlength="4000" placeholder="一句话简介">
+                </label>
+                <label>最新版本 latestVersion
+                  <input id="catalog-version" type="text" maxlength="128" placeholder="如 Build.27416116">
+                </label>
+                <label><span class="label-row">整包 SHA-256 packageSha256 <span class="tip-icon" data-tip="分发包整包的 SHA-256（64 位小写十六进制）；可留空。" tabindex="0" aria-label="说明">i</span></span>
+                  <input id="catalog-sha" type="text" maxlength="64" spellcheck="false" placeholder="64 位小写十六进制，可留空">
+                </label>
+                <label>分发说明 distributionNote
+                  <input id="catalog-note" type="text" maxlength="2000" placeholder="如 由管理员通过群文件分发">
+                </label>
+                <label class="full"><span class="label-row">manifestJson（可留空） <span class="tip-icon" data-tip="粘贴 CrewPack manifest JSON。将校验 formatVersion=1、mode 为 prepared 或 source、platform=win64、launch.executable 非空、files 数组（path 以 game/ 开头且 sha256 为 64 位十六进制）；slug 必须与 manifest 的 gameId 一致。" tabindex="0" aria-label="说明">i</span></span>
+                  <textarea id="catalog-manifest" rows="6" spellcheck="false" placeholder='{"formatVersion":1,"gameId":"meltdown-crew","title":"Meltdown Crew","version":"Build.27416116","mode":"prepared","platform":"win64","launch":{"executable":"MeltdownCrew/Binaries/Win64/MeltdownCrew-Win64-Shipping.exe"},"files":[{"path":"game/...","sha256":"<64hex>"}]}'></textarea>
+                </label>
+                <div class="form-actions full">
+                  <button type="submit" class="btn primary" id="catalog-submit">创建条目</button>
+                  <button type="button" class="btn ghost" id="catalog-reset">清空表单</button>
+                  <span id="catalog-mode" class="muted"></span>
+                </div>
+              </form>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr><th>slug</th><th>标题</th><th>版本</th><th>整包 SHA-256</th><th>更新时间</th><th>操作</th></tr>
+                  </thead>
+                  <tbody id="catalog-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="card" id="admin-vpn">
+              <div class="card-head">
+                <h3>VPN Peers（WireGuard）</h3>
+                <button type="button" id="vpn-refresh" class="btn ghost small">刷新</button>
+              </div>
+              <div class="toolbar">
+                <label class="inline">按用户 ID 撤销
+                  <input id="vpn-revoke-user" type="text" maxlength="64" spellcheck="false" placeholder="userId（留空表示全部用户）">
+                </label>
+                <button type="button" id="vpn-revoke-all" class="btn danger small">撤销启用中的 peer</button>
+                <span class="tip-icon" data-tip="留空撤销所有启用中的 peer；填写用户 ID 只撤销该用户的 peer。被撤销的 peer 不能恢复，地址也不会再分配给新 peer。" tabindex="0" aria-label="说明">i</span>
+              </div>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr><th>用户</th><th>标签</th><th>公钥</th><th>地址</th><th>状态</th><th>创建时间</th><th>操作</th></tr>
+                  </thead>
+                  <tbody id="vpn-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="card" id="admin-channels">
+              <div class="card-head">
+                <h3>频道管理</h3>
+                <button type="button" id="channels-refresh" class="btn ghost small">刷新</button>
+              </div>
+              <form id="channel-create-form" class="grid-form" autocomplete="off">
+                <label><span class="label-row">频道 id（可选） <span class="tip-icon" data-tip="2..32 位小写字母、数字、_ 或 -，须以字母或数字开头；留空则使用名称当 id。" tabindex="0" aria-label="说明">i</span></span>
+                  <input id="new-channel-id" type="text" maxlength="32" placeholder="如 raid">
+                </label>
+                <label>名称 name
+                  <input id="new-channel-name" type="text" maxlength="64" placeholder="如 团战">
+                </label>
+                <label>描述 description
+                  <input id="new-channel-desc" type="text" maxlength="500" placeholder="频道用途">
+                </label>
+                <div class="form-actions">
+                  <button type="submit" class="btn primary">创建频道</button>
+                </div>
+              </form>
+              <ul id="admin-channel-list" class="simple-list"></ul>
+            </section>
+          </div>
+        </section>
+      </main>
+    </section>
+  </div>
+  <noscript><p class="noscript">本页面需要启用 JavaScript。</p></noscript>
+  <script src="/app.js" defer></script>
+</body>
+</html>

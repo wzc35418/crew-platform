@@ -1,0 +1,68 @@
+# Crew Platform crewserver — systemd 单元示例（不使用 Docker 时）
+#
+# 安装示例（路径按实际部署调整）：
+#   sudo useradd --system --home-dir /var/lib/crewserver --shell /usr/sbin/nologin crew
+#   sudo install -d -o crew -g crew -m 0750 /var/lib/crewserver
+#   sudo install -d -o root -g crew -m 0750 /etc/crewserver /opt/crewserver
+#   sudo install -m 0755 crewserver /opt/crewserver/crewserver
+#   sudo install -m 0640 -o root -g crew /path/to/.env.example /etc/crewserver/crewserver.env
+#   # 编辑 /etc/crewserver/crewserver.env（KEY=VALUE 格式；不要写 export；不支持 ${VAR} 展开）
+#   sudo cp crewserver.service /etc/systemd/system/crewserver.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now crewserver
+#   journalctl -u crewserver -f
+#
+# 建议：前面放 Caddy/Nginx 做 HTTPS（见 Caddyfile.example）；crewserver 默认只监听 127.0.0.1:18080
+# （v2 起默认端口为 18080，避开常见的 llama.cpp 8080 占用）。
+# 状态目录 /var/lib/crewserver 由 StateDirectory 自动创建并归属 User/Group。
+#
+# WireGuard 自动同步（CREW_WG_AUTO_SYNC=true）需要写 /etc/wireguard/wg0.conf 并调用 wg-quick/wg，
+# 要求 root 或 CAP_NET_ADMIN：非 root 部署请先在 [Service] 中加入
+#   ReadWritePaths=/etc/wireguard
+#   CapabilityBoundingSet=CAP_NET_ADMIN
+#   AmbientCapabilities=CAP_NET_ADMIN
+# 并把 CREW_WG_CONFIG 指到可写路径；不需要自动同步时保持默认关闭即可（让 WireGuard 自己读服务端配置）。
+
+[Unit]
+Description=Crew Platform server (crewserver)
+Documentation=https://github.com/steamlike/crew-platform
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=crew
+Group=crew
+WorkingDirectory=/var/lib/crewserver
+EnvironmentFile=/etc/crewserver/crewserver.env
+ExecStart=/opt/crewserver/crewserver
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+KillSignal=SIGTERM
+
+# 数据目录（/var/lib/crewserver）；数据库默认 /var/lib/crewserver/crew.db
+StateDirectory=crewserver
+StateDirectoryMode=0750
+UMask=0077
+LimitNOFILE=4096
+
+# 加固（按需调整；如使用其它数据目录，记得同步 ReadWritePaths 与 CREW_DATA_DIR/CREW_DB）
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/crewserver
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

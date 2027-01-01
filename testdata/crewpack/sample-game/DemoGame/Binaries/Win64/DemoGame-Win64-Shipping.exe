@@ -1,0 +1,7 @@
+MZ-FAKE-CREWPACK-FIXTURE
+This is NOT a real executable. It is a synthetic text fixture used by CrewPack tests
+to stand in for a game executable. It is only ever stored, hashed and copied as data;
+nothing in this repository executes it.
+
+fixture: crewpack/sample-game
+executable: DemoGame/Binaries/Win64/DemoGame-Win64-Shipping.exe

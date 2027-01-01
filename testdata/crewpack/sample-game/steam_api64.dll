@@ -1,0 +1,5 @@
+FAKE ORIGINAL steam_api64.dll - TEST FIXTURE, NOT A REAL DLL
+This file stands in for the game's original Steam API library. It must be backed up by
+crew-compat before the GBE emulator payload replaces it and restored byte-for-byte on uninstall.
+
+fixture: crewpack/sample-game/original-steam_api64

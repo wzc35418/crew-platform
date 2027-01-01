@@ -1,0 +1,7 @@
+# Client-local build artifacts and scratch dirs (the repo root .gitignore also covers most of these)
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+.selftest-*/
+*.local

@@ -1,0 +1,2 @@
+FAKE GBE PAYLOAD steamclient_experimental/GameOverlayRenderer.dll - TEST FIXTURE, NOT A REAL DLL, NOT GBE CODE
+fixture-gbe-2026_09_27 / mode=steamclient / role=overlay

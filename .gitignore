@@ -1,0 +1,22 @@
+# local toolchains / caches (portable Go, Rust, node, go module cache)
+.tools/
+bin/
+data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+.env
+.env.local
+
+# build outputs
+dist/
+target/
+node_modules/
+client/src-tauri/target/
+**/target/
+server/web/dist/
+
+# OS
+Thumbs.db
+.DS_Store

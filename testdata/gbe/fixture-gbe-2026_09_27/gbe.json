@@ -1,0 +1,22 @@
+{
+  "release": "2026_09_27",
+  "source": "TEST FIXTURE, NOT A REAL GBE BINARY. Placeholder files shaped like the upstream gbe_fork release-2026_09_27 layout (https://github.com/Detanup01/gbe_fork/releases/tag/release-2026_09_27); used only to test the crew-compat installer. fixture",
+  "fixture": true,
+  "modes": {
+    "regular": [
+      { "from": "release/regular/x64/steam_api64.dll", "to": "steam_api64.dll", "role": "steam-api-emu", "required": true },
+      { "from": "release/regular/x86/steam_api.dll", "to": "steam_api.dll", "role": "steam-api-emu-32", "required": false }
+    ],
+    "steamclient": [
+      { "from": "release/steamclient_experimental/steamclient.dll", "to": "steamclient.dll", "role": "steamclient-emu", "required": true },
+      { "from": "release/steamclient_experimental/steamclient64.dll", "to": "steamclient64.dll", "role": "steamclient-emu", "required": true },
+      { "from": "release/steamclient_experimental/GameOverlayRenderer.dll", "to": "GameOverlayRenderer.dll", "role": "overlay", "required": true },
+      { "from": "release/steamclient_experimental/GameOverlayRenderer64.dll", "to": "GameOverlayRenderer64.dll", "role": "overlay", "required": true },
+      { "from": "release/steamclient_experimental/steamclient_loader_x64.exe", "to": "steamclient_loader_x64.exe", "role": "loader", "required": true },
+      { "from": "release/steamclient_experimental/steamclient_loader_x86.exe", "to": "steamclient_loader_x86.exe", "role": "loader-x86", "required": false },
+      { "from": "release/steamclient_experimental/extra_dlls/steamclient_extra_x64.dll", "to": "extra_dlls/steamclient_extra_x64.dll", "role": "extra", "required": false },
+      { "from": "release/steamclient_experimental/extra_dlls/steamclient_extra_x86.dll", "to": "extra_dlls/steamclient_extra_x86.dll", "role": "extra", "required": false }
+    ]
+  },
+  "fonts": ["fonts/*"]
+}

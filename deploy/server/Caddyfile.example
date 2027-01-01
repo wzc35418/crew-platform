@@ -1,0 +1,40 @@
+# Crew Platform — Caddy 反向代理示例
+#
+# 使用步骤：
+#   1. cp Caddyfile.example Caddyfile
+#   2. 把 crew.example.com 换成你的真实域名（DNS A/AAAA 已指向本机，80/443 公网可达）
+#   3. 与 docker compose 的 caddy profile 一起启动：docker compose --profile caddy up -d
+#      （Caddy 容器通过 compose 内部网络访问 crewserver:18080）
+#   4. 若 Caddy 装在宿主机而不是容器里：把 reverse_proxy 目标改成 127.0.0.1:18080
+#      （v2 起 crewserver 默认端口为 18080，不再使用 8080）
+#
+# 说明：
+#   - Caddy 自动申请/续期 Let's Encrypt 证书，并把 HTTP 自动重定向到 HTTPS。
+#   - WebSocket（/api/v1/ws）由 Caddy 自动升级转发，无需额外配置。
+#   - 只转发业务 HTTP 端口 crewserver:18080。
+#   - WireGuard（UDP，默认 51820）不经过 Caddy：需要在防火墙/安全组单独放行 UDP 端口，
+#     服务端/客户端配置见 deploy/wireguard/ 说明。
+#   - 启用本反代后，建议在 .env 中设置：
+#       CREW_TRUST_PROXY=true            # 信任 Caddy 写入的 X-Forwarded-For
+#       CREW_ADMIN_ALLOW_CIDRS=...       # 可选：管理后台来源 IP 白名单
+#     注意：只有在反代之后才可开启 CREW_TRUST_PROXY，否则客户端可伪造 X-Forwarded-For。
+
+crew.example.com {
+	encode zstd gzip
+
+	reverse_proxy crewserver:18080 {
+		# 用真实客户端地址覆盖 X-Forwarded-For，避免客户端伪造首个地址。
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Real-IP {remote_host}
+	}
+
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

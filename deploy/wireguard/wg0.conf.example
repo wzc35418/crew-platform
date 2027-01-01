@@ -1,0 +1,26 @@
+# /etc/wireguard/wg0.conf — 示例（Linux 服务端，hub-and-spoke）
+# 注意：本仓库的 crewserver 只管理 vpn_peers 元数据并生成客户端配置；
+# 真正把 peer 生效到内核，需要把 [Peer] 段写入这个文件并重载（见同目录 README.md）。
+#
+# 生成服务端密钥：
+#   wg genkey | tee /etc/wireguard/server_private.key | wg pubkey > /etc/wireguard/server_public.key
+#   chmod 600 /etc/wireguard/server_private.key
+# 然后把 server_public.key 的内容填到 crewserver 的 CREW_VPN_SERVER_PUBLIC_KEY。
+
+[Interface]
+# 默认子网与 CREW_VPN_SUBNET 一致（默认 10.66.0.0/24），服务器地址取 .1
+Address = 10.66.0.1/24
+ListenPort = 51820
+PrivateKey = <SERVER_PRIVATE_KEY>
+
+# 允许客户端经服务器互访（GBE 游戏流量走 VPN，不经平台 API）
+# 如果只需要客户端之间互通，IP 转发 + 防火墙放行 wg0 即可；
+# 需要客户端访问服务器外网时可取消下面两行注释（并 CONFIGURATION 中开启 net.ipv4.ip_forward=1）。
+# PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+# PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
+
+# ---- 由管理员在 Web 后台创建 peer 后，复制公钥与 AllowedIP 到下面 ----
+# [Peer]
+# # user: alice  label: 我的电脑   (created 2026-12-30)
+# PublicKey = <CLIENT_PUBLIC_KEY_BASE64>
+# AllowedIPs = 10.66.0.2/32
